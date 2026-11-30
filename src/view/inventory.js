@@ -4,12 +4,10 @@ import {
   animationLoading,
   activeListHilight,
 } from "../controller/controller";
-import { selectRender } from "./components/select-render";
 
 let data_send_orders = [];
 let data_section_for_admin = [];
 let data_select_items;
-let data_form_item_new = data_section_for_admin;
 
 window.inventoryForm = async (element, section) => {
   if (!element) return;
@@ -100,13 +98,38 @@ const randerSearching = (parent, el_this) => {
     )
     .map(
       (item) =>
-        (parent.innerHTML += `<span onclick="setValueInput('${el_this.getAttribute(`id`)}', '${item.name}')" class="w-full bg-white  inline-block cursor-pointer">${item.name}</span>`),
+        (parent.innerHTML += `<span onclick="setValueInput('${el_this.getAttribute(`id`)}', {name:'${item.name}', type:'${item.type}', reporting:'${item.reporting}', total:'${item.total}', satuan:'${item.satuan}', brand:'${item.brand}', coment:'${item.coment}',})" class="w-full bg-white  inline-block cursor-pointer">${item.name}</span>`),
     );
 };
 
 const setValueInput = (element, value) => {
   const input = document.getElementById(element);
-  input.value = value;
+  input.value = value.name;
+  const object_elemets = [
+    "item-name",
+    "item-jenis",
+    "item-report",
+    "item-jumlah",
+    "item-satuan",
+    "item-brand",
+    "item-extra-coment",
+  ].map((item) => document.getElementById(item));
+  [
+    { element: object_elemets[1], value: value.type },
+    { element: object_elemets[2], value: value.reporting },
+    { element: object_elemets[4], value: value.satuan },
+  ].map((item) =>
+    item.element.insertAdjacentHTML(
+      "afterbegin",
+      `<option value="${item.value}" selected>${item.value}</option>`,
+    ),
+  );
+  [
+    { element: object_elemets[3], value: value.total },
+    { element: object_elemets[5], value: value.brand },
+    { element: object_elemets[6], value: value.coment },
+  ].map((item) => (item.element.value = item.value));
+
   input.parentElement.querySelector("#items-searching-suggestion").innerHTML =
     "";
 };
@@ -186,8 +209,6 @@ window.sendForm = async (el_this) => {
     return alert("satuan item gak boleh kosong");
   if (form.querySelector("#item-brand").value == "")
     return alert("brand/merek item gak boleh kosong");
-
-  console.log("kiki");
 
   data_send_orders = [];
   data_send_orders.push({

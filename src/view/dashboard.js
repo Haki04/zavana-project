@@ -39,8 +39,9 @@ const section = async (a, el_this) => {
   document.querySelectorAll("#back-pages").forEach((item) => item.remove());
   const div = document.getElementById("content-right");
   if (a == "dashboard") {
+    div.innerHTML = "";
     dashboardItems(div);
-    animationLoading("content-right");
+    //animationLoading("content-right");
     activeListHilight(
       document.getElementById("ul-dashboard"),
       el_this,
