@@ -157,7 +157,8 @@ const showMoresComentDetail = async (uu_id) => {
 };
 
 const tamuOrderList = async () => {
-  if (getCookie().level != 1) return (window.location.href = "/pages/tamu/");
+  if (getCookie().level != 1)
+    return (window.location.href = "/pages/tamu/index.html");
   document.getElementById("content-right").insertAdjacentHTML(
     "afterbegin",
     `<div class="absolute top-0 left-0 z-20 bg-white/80 overflow-hidden flex justify-center items-center w-full h-full" id="content-tamu-dashboard">
