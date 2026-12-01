@@ -1,7 +1,7 @@
 import { getCookie } from "../controller/controller";
 
 export const avarageDataStocks = (parent) => {
-  document.getElementById(parent).insertAdjacentHTML(
+  return document.getElementById(parent).insertAdjacentHTML(
     "afterbegin",
     `
     <div class='row-span-3 col-span-3 bg-gray-50 relative flex justify-center items-center' id="stocks-iventory">
@@ -31,18 +31,18 @@ const showStocksInventory = async (parent, section) => {
       `<span class="absolute top-0 left-2 text-[12px] opacity-30">using stock per month</span>
         <span class='bg-gray-300 p-2 block w-[50%]'>kosong</span>`,
     );
-  document.getElementById(parent).insertAdjacentHTML(
+  return document.getElementById(parent).insertAdjacentHTML(
     "afterbegin",
     `
       <span class="absolute top-0 left-2 text-[12px] opacity-30">using stock per month</span>
-    <div class="w-full h-[300px] border-l-2 border-gray-400 border-b-2 p-2  flex gap-2 items-end">
+    <div class="w-full h-[300px] border-l-2 border-gray-400 border-b-2 p-2  flex gap-2 items-end cursor-pointer">
       ${responses.data
         .map((item) => {
           let avarage =
             (item.restock_count[0].count / item.restock_count[0].all) * 100;
           return `
-            <div class="bg-red-200 shadow group  w-[50px] h-[${parseInt(avarage)}%] relative">${parseInt(avarage)}%
-            <span class="absolute z-10 bg-white group-hover:opacity-100 top-5 block opacity-20 transition   w-max px-2 left-full">${item.name}</span>
+            <div class="bg-red-200 shadow group w-[50px] h-[${parseInt(avarage)}%] relative">${parseInt(avarage)}%
+            <span class="absolute z-10 bg-white group-hover:block top-5 hidden transition   w-max px-2 left-full">${item.name}</span>
             </div>
          `;
         })
@@ -61,7 +61,7 @@ export const avarageBrokenFixed = async (parent) => {
   let avarage_fixed = parseInt(
     (fixed_broken.lenght / data_broken.data.lenght) * 100,
   );
-  document.getElementById(parent).insertAdjacentHTML(
+  return document.getElementById(parent).insertAdjacentHTML(
     "beforeend",
     `
     <div class="w-full grid grid-cols-4 grid-cols-2 gap-2 *:p-1  relative">
@@ -98,7 +98,7 @@ const getAvarageBrokens = async () => {
 
 // orders foods & others sell
 export const avarageOrdesFoods = (parent) => {
-  document.getElementById(parent).insertAdjacentHTML(
+  return document.getElementById(parent).insertAdjacentHTML(
     "afterbegin",
     `${[1, 2, 3]
       .map(

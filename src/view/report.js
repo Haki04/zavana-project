@@ -12,45 +12,33 @@ const cekValidForm = (content) => {
   const description = content.querySelector("#description").value;
   const image = content.querySelector("#file-report").files[0];
 
-  if (reporter == "") {
-    alert("reporter tidak boleh kosong");
-  } else {
-    if (type == "") {
-      alert("type tidak boleh kosong");
-    } else {
-      if (posisi == "") {
-        alert("posisi tidak boleh kosong");
-      } else {
-        if (description == "") {
-          alert("decription tidak boleh kosong");
-        } else {
-          document
-            .getElementById("form-report")
-            .querySelectorAll("input, textarea, select")
-            .forEach((element) => (element.value = ""));
+  if (reporter == "") return alert("reporter tidak boleh kosong");
+  if (type == "") return alert("type tidak boleh kosong");
+  if (posisi == "") return alert("posisi tidak boleh kosong");
+  if (description == "") return alert("decription tidak boleh kosong");
 
-          content.querySelector("#form-report").remove();
-          const form_data = new FormData();
-          form_data.append("reporter", reporter);
-          form_data.append("type", type);
-          form_data.append("posisi", posisi);
-          form_data.append("image", image ?? "");
-          form_data.append(
-            "date",
-            `${new Date().getDate()}-${new Date().getMonth()}-${new Date().getFullYear()}`,
-          );
-          form_data.append("description", description);
+  document
+    .getElementById("form-report")
+    .querySelectorAll("input, textarea, select")
+    .forEach((element) => (element.value = ""));
 
-          return form_data;
-        }
-      }
-    }
-  }
+  content.querySelector("#form-report").remove();
+  const form_data = new FormData();
+  form_data.append("reporter", reporter);
+  form_data.append("type", type);
+  form_data.append("posisi", posisi);
+  form_data.append("image", image ?? "");
+  form_data.append(
+    "date",
+    `${new Date().getDate()}-${new Date().getMonth()}-${new Date().getFullYear()}`,
+  );
+  form_data.append("description", description);
+
+  return sendReport(form_data);
 };
 
-const sendReport = async (content) => {
+const sendReport = async (form_data) => {
   animationLoading("form-show-edit-kerusakan");
-  const form_data = cekValidForm(content);
   const { status, message } = await fetch(
     `${import.meta.env.VITE_URL_SERVER_DEV}/api/report`,
     {
@@ -90,7 +78,7 @@ export const showFormReport = (content) => {
       preview..</div>
       <textarea name="" id="description" placeholder="decsription"></textarea>
       <div class=" flex flex-row *:flex-1 gap-2 *:p-2 *:rounded">
-      <button class=" cursor-pointer bg-green-100" onclick="sendReport(document.getElementById('${content}'))">
+      <button class=" cursor-pointer bg-green-100" onclick="cekValidForm(document.getElementById('${content}'))">
       send
       </button>
      ${
@@ -150,7 +138,7 @@ const cancelPreview = () => {
   preview.innerHTML = "preview....";
 };
 
-window.sendReport = sendReport;
+window.cekValidForm = cekValidForm;
 window.showFormReport = showFormReport;
 window.previewImg = previewImg;
 window.cancelPreview = cancelPreview;

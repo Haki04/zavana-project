@@ -31,7 +31,7 @@ export const showOrdersItem = async (element) => {
           sign_orders = "bg-green-300/50";
           sign_progres = "selesai";
       }
-      element.innerHTML += `
+      return (element.innerHTML += `
  <div class="w-[300px] h-[150px] md:w-[150px] md:h-fit max-h-[300px] rounded flex flex-row md:flex-col overflow-hidden shadow-sm">
           <div class="${sign_orders} w-full flex justify-center items-center h-full md:h-[80px] cursor-pointer" onclick="showMoresComentDetail(${item.uu_id})">
            <h1 class="font-bold text-6xl md:text-5xl">${item.order_room}</h1>
@@ -50,7 +50,7 @@ export const showOrdersItem = async (element) => {
             </ul>
           </div>
         </div>
-`;
+`);
     });
     if (getCookie().level != 1) {
       animationLoading("pesanan");
@@ -110,7 +110,7 @@ const showMoresComentDetail = async (uu_id) => {
   const { data } = await fetch(
     `${import.meta.env.VITE_URL_SERVER_DEV}/api/users/orders?uu_id=${uu_id}`,
   ).then((res) => res.json());
-  document.querySelector("#pesanan").innerHTML += `
+  return (document.querySelector("#pesanan").innerHTML += `
   <div
           class="w-full h-full ${getCookie().level != 1 ? `fixed top-0` : `absolute top-0 left-0`} z-10 bg-white/50 flex justify-center items-center "
         id="box-detail-pesanan">
@@ -153,13 +153,13 @@ const showMoresComentDetail = async (uu_id) => {
           </div>
         </div>
   
-  `;
+  `);
 };
 
 const tamuOrderList = async () => {
   if (getCookie().level != 1)
-    return (window.location.href = "/pages/tamu/index.html");
-  document.getElementById("content-right").insertAdjacentHTML(
+    return window.open("/pages/tamu/index.html", "_blank");
+  return document.getElementById("content-right").insertAdjacentHTML(
     "afterbegin",
     `<div class="absolute top-0 left-0 z-20 bg-white/80 overflow-hidden flex justify-center items-center w-full h-full" id="content-tamu-dashboard">
       <iframe src="/pages/tamu/index.html" class="w-full h-full"></iframe>

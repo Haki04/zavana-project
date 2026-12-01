@@ -29,6 +29,7 @@ export const dashboardItems = (element) => {
 
   // avarage orders foods & others
   avarageOrdesFoods("dashboard-item-orders-foods");
+  return;
 };
 
 export default dashboardItems;
