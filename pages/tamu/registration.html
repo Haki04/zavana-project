@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <title>Registration</title>
+  </head>
+  <body>
+    <div
+      class="w-full h-screen bg-white overflow-hidden flex flex-col justify-center items-center gap-2"
+    >
+      <div
+        class="w-[80%] max-w-[1000px] h-[80%] shadow rounded overflow-hidden flex flex-col justify-center items-center relative"
+        id="parent-registration"
+      >
+        <div class="w-full p-2 h-fit bg-gray-50">
+          <div class="w-full flex flex-row justify-between mb-2">
+            <h1>Data registration guest</h1>
+            <div class="">
+              <select name="" id="" class="w-[200px] bg-white p-1">
+                <option value="">active</option>
+              </select>
+              <button
+                class="bg-green-200 p-1 w-[50px] cursor-pointer"
+                onclick="showFormRegistration('parent-registration')"
+              >
+                +
+              </button>
+            </div>
+          </div>
+          <div
+            class="w-ful flex flex-row justify-between items-center *:flex-1 *:text-center"
+          >
+            <span>Name</span>
+            <span>Email</span>
+            <span>No.hp</span>
+            <span>Stampel</span>
+            <span>Member</span>
+          </div>
+        </div>
+        <div
+          class="w-full h-[90%] bg-white flex gap-2 flex-col p-2 overflow-y-scroll"
+          id="data-registration"
+        ></div>
+      </div>
+    </div>
+    <script>
+      window.onload = () => showDataRegistration("data-registration");
+    </script>
+    <script type="module" src="/src/view/registration-guest.js"></script>
+  </body>
+</html>
