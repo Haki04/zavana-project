@@ -1,7 +1,7 @@
 import { getCookie } from "../controller/controller";
 
 export const avarageDataStocks = (parent) => {
-  return document.getElementById(parent).insertAdjacentHTML(
+  document.getElementById(parent).insertAdjacentHTML(
     "afterbegin",
     `
     <div class='row-span-3 col-span-3 bg-gray-50 relative flex justify-center items-center' id="stocks-iventory">
@@ -17,7 +17,7 @@ export const avarageDataStocks = (parent) => {
     </div>
     <div class='row-span-3 bg-red-100' id="kerusakan-fixed"></div>`,
   );
-  showStocksInventory("stocks-iventory", "hk");
+  return showStocksInventory("stocks-iventory", "hk");
 };
 
 const showStocksInventory = async (parent, section) => {
@@ -41,7 +41,7 @@ const showStocksInventory = async (parent, section) => {
           let avarage =
             (item.restock_count[0].count / item.restock_count[0].all) * 100;
           return `
-            <div class="bg-red-200 shadow group w-[50px] h-[${parseInt(avarage)}%] relative">${parseInt(avarage)}%
+            <div class="bg-red-200 hover:bg-white shadow group w-[50px] h-[${parseInt(avarage)}%] relative"><span class="block w-full text-center">${parseInt(avarage)}%</span>
             <span class="absolute z-10 bg-white group-hover:block top-5 hidden transition   w-max px-2 left-full">${item.name}</span>
             </div>
          `;

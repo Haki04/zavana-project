@@ -18,6 +18,7 @@ import {
 } from "./purchases.js";
 import { showItemRooms } from "./rooms.js";
 import dashboardItems from "./dashboard-items.js";
+import { showDataRegistration } from "./registration-guest.js";
 
 document.getElementById("tag-admin").innerHTML =
   `${getCookie().name} - ${getCookie().level == 1 ? `<span class="bg-amber-100 rounded inline-block px-3 uppercase">admin <span class="lowercase">lvl</span> ${getCookie().level}</span> ` : ``}`;
@@ -287,6 +288,74 @@ const section = async (a, el_this) => {
 
     `;
     showItemRooms();
+    activeListHilight(
+      document.getElementById("ul-dashboard"),
+      el_this,
+      "bg-yellow-100",
+    );
+  } else if (a == "loyalty-guest") {
+    div.innerHTML = ` 
+    
+      <div
+        class="w-full h-full shadow rounded overflow-hidden flex flex-col justify-center items-center relative"
+        id="parent-registration"
+      >
+        <div class="w-full p-2 h-fit bg-gray-50">
+          <div class="w-full flex flex-row justify-between mb-2">
+            <h1>Data registration guest</h1>
+            <div class="flex gap-2">
+              <span
+                class="flex justify-center items-center mr-5 cursor-pointer"
+                onclick="refreshData()"
+                ><img src="/icon/refresh.png" alt="" class="w-[20px]"
+              /></span>
+              <input
+                id="filter-any"
+                type="text"
+                class="flex-1 pl-1 bg-white shadow"
+                placeholder="filter"
+                oninput="filterData(this.value)"
+              />
+              <select
+                name=""
+                id="filter-select"
+                class="flex-1 shadow bg-white p-1 [*:option]:tracking-wider *:capitalize disabled:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                onchange="filterData(this.value)"
+              >
+                <option selected disabled>status</option>
+                <option value="all">all</option>
+                <option value="a">active</option>
+                <option value="c">claimed</option>
+                <option value="l">latest</option>
+                <option value="o">oldest</option>
+                <option value="m">>=5</option>
+                <option value="ll"><=5</option>
+              </select>
+              <button
+                class="bg-green-200 p-1 w-[50px] cursor-pointer"
+                onclick="showFormRegistration('parent-registration')"
+              >
+                +
+              </button>
+            </div>
+          </div>
+          <div
+            class="w-ful flex flex-row justify-between items-center *:flex-1 *:text-center"
+          >
+            <span>Name</span>
+            <span>Email</span>
+            <span>Address</span>
+            <span>No.hp</span>
+            <span>Stampel</span>
+            <span>Member</span>
+          </div>
+        </div>
+        <div
+          class="w-full h-[90%] bg-white flex items-center gap-2 flex-col p-2 overflow-y-scroll"
+          id="data-registration"
+        ></div>
+      </div>`;
+    showDataRegistration("data-registration");
     activeListHilight(
       document.getElementById("ul-dashboard"),
       el_this,

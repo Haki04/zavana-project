@@ -1,4 +1,5 @@
 let data_send = [];
+let data_offline;
 
 const showFormRegistration = async (parent, id) => {
   let data;
@@ -24,6 +25,9 @@ const showFormRegistration = async (parent, id) => {
         </div>
         <div>
           <input type="email" name="" id="" placeholder="Email" ${id ? `value="${data[0].email}"` : ``}/>
+        </div>
+        <div>
+          <textarea class="min-h-[50px] w-full p-2" placeholder="address..">${id ? `${data[0].address}` : `-`}</textarea>
         </div>
        <div class="flex flex-row *:flex-1 gap-2 px-2 *:rounded *:cursor-pointer">
        ${
@@ -58,8 +62,8 @@ const validationForm = (parent, params) => {
   const data_item_form = [
     ...document.getElementById(parent).querySelectorAll("div"),
   ]
-    .filter((item) => item.querySelector("input"))
-    .map((item) => item.querySelector("input").value);
+    .filter((item) => item.querySelector("input, textarea"))
+    .map((item) => item.querySelector("input, textarea").value);
 
   for (const item of data_item_form) {
     if (item == "") return alert("data tidak boleh kosong");
@@ -69,6 +73,7 @@ const validationForm = (parent, params) => {
     name: data_item_form[0],
     phone_number: data_item_form[1],
     email: data_item_form[2],
+    address: data_item_form[3],
   });
 
   sendFrom(data_send, params);
@@ -94,9 +99,12 @@ const sendFrom = async (data, params) => {
   if (responses.status != 200) return alert(responses.message);
 };
 
-const showDataRegistration = async (parent) => {
-  const data = await getData();
+export const showDataRegistration = async (parent, data_filter) => {
+  const data = data_filter ?? (await getData());
   document.getElementById(parent).innerHTML = "";
+  if (data.length == 0)
+    return (document.getElementById(parent).innerHTML =
+      "<span class='bg-gray-200 shadow block w-1/2 text-center p-2'>kosong</span>");
   let status_stampel = "";
   data.map((item) => {
     switch (true) {
@@ -115,16 +123,17 @@ const showDataRegistration = async (parent) => {
      <div
             class="w-full bg-gray-100 p-1 flex flex-row justify-between items-center *:flex-1 *:text-center *:truncate [&>*:not(:first-child)]:border-l-2"
           >
-            <span>${item.name}</span>
+            <span class="relative"><span onclick="alert('info')" class="cursor-pointer absolute top-0 left-0"><img src="/icon/info.png" class="w-[20px]" /></span>${item.name}</span>
             <span class="px-1">${item.email}</span>
+            <span class="px-1">${item.address}</span>
             <span>${item.phone_number}</span>
             <span class="flex justify-center gap-2 *:px-2 items-center ">
               <span class="${status_stampel} tracking-wider">${item.stampel_count}x</span>
-              <span class="cursor-pointer" onclick="stampel(${item.id})"><img class="w-[20px]" src="/icon/stampel.png" /></span>
+              <span class="cursor-pointer" onclick="${item.stampel_count < 10 ? `if(confirm('stampel !')) stampel(${item.id})` : `claim(${item.id})`}">${item.stampel_count < 10 ? `<img class="w-[20px]" src="/icon/stampel.png" />` : `claim`}</span>
             </span>
-            <span >
-              <span class="bg-green-100 p-2 tracking-wider">active</span>
-              <span class="bg-yellow-100 p-2 tracking-wider cursor-pointer" onclick="showFormRegistration('parent-registration', ${item.id})">edit</span>
+            <span class="flex *:flex-1 px-2 gap-2">
+              <span class="${item.status_member.status == `new` ? `bg-gray-200` : item.status_member.status != `claimed` ? `bg-green-200` : `bg-blue-200`} tracking-wider px-1">${item.status_member.status}${item.status_member.count == 0 ? `` : ` | ${item.status_member.count}x`}</span>
+              <span class="bg-yellow-100 tracking-wider cursor-pointer" onclick="showFormRegistration('parent-registration', ${item.id})">edit</span>
             </span>
           </div>
     `,
@@ -134,10 +143,11 @@ const showDataRegistration = async (parent) => {
 
 const stampel = async (id) => {
   const responses = await fetch(
-    `${import.meta.env.VITE_URL_SERVER_DEV}/api/registration/stampel?id=${id}`,
+    `${import.meta.env.VITE_URL_SERVER_DEV}/api/registration/action?id=${id}`,
   ).then((res) => res.json());
 
   if (responses.status == 201) {
+    data_offline = await getData();
     showDataRegistration("data-registration");
     return alert(`stampel ${responses.name} berhasil di tambah`);
   } else if (responses.status == 404) {
@@ -145,6 +155,63 @@ const stampel = async (id) => {
   } else {
     return alert(`maaf sudah ${responses.message}`);
   }
+};
+
+const claim = async (id) => {
+  const responses = await fetch(
+    `${import.meta.env.VITE_URL_SERVER_DEV}/api/registration/action?id=${id}&params=c`,
+  ).then((res) => res.json());
+  if (responses.status == 201) {
+    showDataRegistration("data-registration");
+    return alert(`claim royalty atas nama ${responses.name} berhasil`);
+  } else {
+    return alert(
+      `tindakan claim royalty atas nama ${responses.name} gagal !!!`,
+    );
+  }
+};
+
+const filterData = async (option) => {
+  data_offline = data_offline ?? (await getData());
+  document.getElementById("filter-select").disabled =
+    document.getElementById("filter-any").value != "";
+  let data_filtered;
+  if (["o", "l"].includes(option)) {
+    data_filtered = data_offline.toSorted((a, b) =>
+      option == "l"
+        ? parseInt(a.id) - parseInt(b.id)
+        : parseInt(b.id) - parseInt(a.id),
+    );
+  } else if (["m", "ll", "c", "a"].includes(option)) {
+    data_filtered = data_offline.filter((item) => {
+      if (option == "m") return parseInt(item.stampel_count) >= 5;
+      if (option == "ll") return parseInt(item.stampel_count) <= 5;
+      if (option == "c" || option == "a")
+        return option == "c"
+          ? (parseInt(item.status_member.count) > 0 &&
+              item.status_member.status == "active") ||
+              item.status_member.status == "claimed"
+          : item.status_member.status == "active";
+    });
+  } else if (option == "all") {
+    document.getElementById("filter-any").value = "";
+    return showDataRegistration("data-registration");
+  } else {
+    data_filtered = data_offline.filter(
+      (item) =>
+        item.name.toLowerCase().startsWith(option.toLowerCase()) ||
+        item.email.toLowerCase().startsWith(option.toLowerCase()) ||
+        item.phone_number.toLowerCase().startsWith(option.toLowerCase()) ||
+        item.name.toLowerCase().endsWith(option.toLowerCase()) ||
+        item.email.toLowerCase().endsWith(option.toLowerCase()) ||
+        item.phone_number.toLowerCase().endsWith(option.toLowerCase()),
+    );
+  }
+  return showDataRegistration("data-registration", data_filtered);
+};
+
+const refreshData = () => {
+  return showDataRegistration("data-registration");
 };
 
 const getData = async (id) => {
@@ -159,3 +226,6 @@ window.validationForm = validationForm;
 window.showFormRegistration = showFormRegistration;
 window.showDataRegistration = showDataRegistration;
 window.stampel = stampel;
+window.claim = claim;
+window.filterData = filterData;
+window.refreshData = refreshData;
