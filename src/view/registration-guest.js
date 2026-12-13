@@ -27,7 +27,7 @@ const showFormRegistration = async (parent, id) => {
           <input type="email" name="" id="" placeholder="Email" ${id ? `value="${data[0].email}"` : ``}/>
         </div>
         <div>
-          <textarea class="min-h-[50px] w-full p-2" placeholder="address..">${id ? `${data[0].address}` : `-`}</textarea>
+          <textarea class="min-h-[50px] max-h-[200px] w-full p-2" placeholder="address..">${id ? `${data[0].address}` : ``}</textarea>
         </div>
        <div class="flex flex-row *:flex-1 gap-2 px-2 *:rounded *:cursor-pointer">
        ${
@@ -123,13 +123,13 @@ export const showDataRegistration = async (parent, data_filter) => {
      <div
             class="w-full bg-gray-100 p-1 flex flex-row justify-between items-center *:flex-1 *:text-center *:truncate [&>*:not(:first-child)]:border-l-2"
           >
-            <span class="relative"><span onclick="alert('info')" class="cursor-pointer absolute top-0 left-0"><img src="/icon/info.png" class="w-[20px]" /></span>${item.name}</span>
+            <span class="relative"><span onclick="showDetail(${item.id})" class="cursor-pointer absolute top-0 left-0"><img src="/icon/info.png" class="w-[20px]" /></span>${item.name}</span>
             <span class="px-1">${item.email}</span>
             <span class="px-1">${item.address}</span>
             <span>${item.phone_number}</span>
             <span class="flex justify-center gap-2 *:px-2 items-center ">
               <span class="${status_stampel} tracking-wider">${item.stampel_count}x</span>
-              <span class="cursor-pointer" onclick="${item.stampel_count < 10 ? `if(confirm('stampel !')) stampel(${item.id})` : `claim(${item.id})`}">${item.stampel_count < 10 ? `<img class="w-[20px]" src="/icon/stampel.png" />` : `claim`}</span>
+              <span class="cursor-pointer" onclick="${item.stampel_count < 10 ? `verifidedCodeStampelForm(${item.id})` : `claim(${item.id})`}">${item.stampel_count < 10 ? `<img class="w-[20px]" src="/icon/stampel.png" />` : `claim`}</span>
             </span>
             <span class="flex *:flex-1 px-2 gap-2">
               <span class="${item.status_member.status == `new` ? `bg-gray-200` : item.status_member.status != `claimed` ? `bg-green-200` : `bg-blue-200`} tracking-wider px-1">${item.status_member.status}${item.status_member.count == 0 ? `` : ` | ${item.status_member.count}x`}</span>
@@ -214,6 +214,82 @@ const refreshData = () => {
   return showDataRegistration("data-registration");
 };
 
+const showDetail = async (id) => {
+  (await getData(id)).map((item) => {
+    document.getElementById("content-right").insertAdjacentHTML(
+      "afterbegin",
+      `
+      <div class="absolute z-10 w-full h-full top-0 left-0 bg-white/50 flex justify-center items-center">
+        <div class="w-[400px] [&>*:not(div:last-child,h1)]:shadow [&>div>:is(span,textarea)]:p-1 [&>div>span]:block flex flex-col gap-2 h-fit p-2 bg-white shadow rounded overflow-hidden">
+        <h1 class="w-full text-center text-2xl tracking-wider">Detail</h1>
+          <div class="w-full">
+            <span class="">${item.name}</span>
+          </div>
+          <div class="w-full">
+            <span class="">${item.email}</span>
+          </div>
+          <div class="w-full">
+            <span class="">${item.phone_number}</span>
+          </div>
+          <div class="w-full">
+            <textarea disabled class="w-full resize-none h-[70px] overflow-y-scroll">${item.address}</textarea>
+          </div>
+          <div class="w-full">
+            <span class="w-full bg-gray-100 tracking-widest">code : ${item.status_member.code}</span>
+          </div>
+          <div class="w-full flex *:flex-1 p-2 gap-2 *:text-center">
+            <span class="bg-orange-100">${item.stampel_count} stampel</span>
+            <span class="bg-blue-100">${item.status_member.count} claimed</span>
+            <span class="${item.status_member.status == `new` ? `bg-gray-100` : `bg-green-100`}">${item.status_member.status}</span>
+          </div>
+          <div class="w-full flex justify-center *:p-2 mt-4 *:flex-1 gap-2">
+            <button class="bg-yellow-100 cursor-pointer" onclick="this.parentElement.parentElement.parentElement.remove()">close</button>
+            <button class="bg-red-100 cursor-pointer" onclick="if(confirm('Ini akan mengapus permanen data dari ${item.name}'))deleteData(${item.id})">delete</button>
+          </div>
+        </div>
+      </div>
+      `,
+    );
+  });
+};
+
+const verifidedCodeStampelForm = async (id) => {
+  (await getData(id)).map((item) => {
+    document.getElementById("content-right").insertAdjacentHTML(
+      "afterbegin",
+      `
+    <div class="absolute top-0 left-0 z-10 w-full h-full flex justify-center items-center bg-white/50">
+      <div class="w-[300px] h-fit p-2 shadow flex flex-col [&>*:not(h1)]:flex-1 [&>*:not(h1)]:shadow gap-2 relative">
+      <span class="absolute -right-5 -top-5 cursor-pointer" onclick="this.parentElement.parentElement.remove()">x</span>
+      <h1 class="w-full text-2xl tracking-wider text-center">Verified to stampel</h1>
+        <input class="bg-gray-100 shadow p-2 w-full text-center" value="${item.name}"/>
+        <input class="bg-white shadow p-2 w-full text-center uppercase" autocomplete="off" placeholder="code here" id="code-stampel"/>
+        <button class="bg-blue-100 p-2 w-1/2 translate-x-1/2  cursor-pointer mt-5" onclick="cekValidCodeStampel(${item.id},'${item.status_member.code}', document.getElementById('code-stampel'))">Verify</button>
+      </div>
+    </div>
+    `,
+    );
+  });
+};
+
+const cekValidCodeStampel = (id, code, element) => {
+  if (
+    document.getElementById("code-stampel").value != "" &&
+    document.getElementById("code-stampel").value.toUpperCase() ==
+      code.toUpperCase() &&
+    code
+  ) {
+    element.classList.replace("bg-white", "bg-green-100") ||
+      element.classList.replace("bg-red-100", "bg-green-100");
+    setTimeout(() => {
+      if (confirm("Stampel ?")) stampel(id);
+      element.parentElement.parentElement.remove();
+    }, 1000);
+  } else {
+    element.classList.replace("bg-white", "bg-red-100");
+  }
+};
+
 const getData = async (id) => {
   const responses = await fetch(
     `${import.meta.env.VITE_URL_SERVER_DEV}/api/registration${id ? `?id=${id}` : ``}`,
@@ -222,10 +298,26 @@ const getData = async (id) => {
   return responses.data;
 };
 
+const deleteData = async (id) => {
+  const responses = await fetch(
+    `${import.meta.env.VITE_URL_SERVER_DEV}/api/registration/delete?id=${id}`,
+  ).then((res) => res.json());
+  if (responses.status == 200)
+    return (
+      document.getElementById("parent-form-registration-guest").remove(),
+      showDataRegistration("data-registration"),
+      alert(responses.message)
+    );
+  else return alert(responses.message);
+};
+
 window.validationForm = validationForm;
 window.showFormRegistration = showFormRegistration;
 window.showDataRegistration = showDataRegistration;
-window.stampel = stampel;
+window.verifidedCodeStampelForm = verifidedCodeStampelForm;
 window.claim = claim;
 window.filterData = filterData;
 window.refreshData = refreshData;
+window.showDetail = showDetail;
+window.cekValidCodeStampel = cekValidCodeStampel;
+window.deleteData = deleteData;

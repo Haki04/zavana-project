@@ -41,7 +41,8 @@ export const showInformation = async (parent, data) => {
                   class="flex-1 p-2 rounded cursor-pointer bg-${item.status == `info` ? `blue` : `green`}-200 hover:bg-${item.status == `info` ? `blue` : `green`}-300 transition capitalize"
                 >${item.status}</button> ${
                   item.status == `done`
-                    ? `<button class="bg-red-200 flex-1 rounded cursor-pointer" onclick="if(confirm('ingin menghapus information'))deleteInformation(${item.id})">hapus</button>`
+                    ? `<button class="bg-red-200 flex-1 rounded cursor-pointer" onclick="if(confirm('ingin menghapus information'))
+                    (${item.id})">hapus</button>`
                     : ` <button class="bg-yellow-200 flex-1 rounded cursor-pointer" onclick="updateInformation(this, ${item.id})">edit</button>`
                 }
               </li>`
@@ -152,7 +153,6 @@ const cekValidation = (el_this, id, creat_at) => {
         : creat_at,
     });
   }
-
   sendInformation(el_this, data_form_information, id);
 };
 
