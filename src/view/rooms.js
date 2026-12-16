@@ -64,13 +64,14 @@ export const showItemRooms = async () => {
 };
 
 const moreDetailRooms = (room) => {
+  let parent = getCookie().level == 1 ? "content-right" : "content-rooms";
   data_item.data
     .filter((item) => item.room_number == room)
     .map((item) =>
-      document.getElementById("content-rooms").insertAdjacentHTML(
+      document.getElementById(parent).insertAdjacentHTML(
         "afterbegin",
         `<div
-          class="${getCookie().level == 1 ? `absolute` : `fixed`} z-10 top-0 left-0 w-full h-full bg-white/50 flex justify-center items-center "
+          class="absolute z-10 top-0 left-0 w-full h-full bg-white/50 flex justify-center items-center "
         >
           <div
             class="w-[300px] h-fit p-2 flex flex-col items-center [&>*:not(h1):not(div):not(span):not(input[type=search])]:bg-blue-100 bg-white [&>*:not(h1):not(div):not(span)]:shadow [&>*:not(span)]:w-full *:rounded gap-2 [&>*:not(div):not(span)]:p-2 shadow rounded relative"

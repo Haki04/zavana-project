@@ -7,7 +7,7 @@ export const avarageDataStocks = (parent) => {
     <div class='row-span-3 col-span-3 bg-gray-50 relative flex justify-center items-center' id="stocks-iventory">
     </div>
     <div class=" bg-yellow-100 h-fit border" id="">
-        <select class="bg-white w-full p-2 " onchange="showStocksInventory('stocks-iventory', this.value ?? '${getCookie().position}')">
+        <select class="bg-white w-full p-2 " onchange="showStocksInventory('stocks-iventory', this.value)">
           <option value="" disabled selected>section</option>
           <option value="hk">hk</option>
           <option value="fo">fo</option>
@@ -15,22 +15,38 @@ export const avarageDataStocks = (parent) => {
           <option value="eng">eng</option>
         </select>
     </div>
-    <div class='row-span-3 bg-red-100' id="kerusakan-fixed"></div>`,
+    <div class='row-span-3 bg-white overflow-scroll flex flex-col justify-start gap-2 p-1 ' id="item-stocks">
+    </div>`,
   );
   return showStocksInventory("stocks-iventory", "hk");
 };
 
-const showStocksInventory = async (parent, section) => {
+const getStocks = async (section) => {
   const responses = await fetch(
     `${import.meta.env.VITE_URL_SERVER_DEV}/api/stocks?avarage_section=${section}`,
   ).then((res) => res.json());
+  return responses;
+};
+
+const showStocksInventory = async (parent, section) => {
+  const responses = await getStocks(section);
   document.getElementById(parent).innerHTML = "";
+  document.getElementById("item-stocks").innerHTML = "";
   if (responses.data.length == 0)
-    return document.getElementById(parent).insertAdjacentHTML(
-      "beforeend",
-      `<span class="absolute top-0 left-2 text-[12px] opacity-30">using stock per month</span>
-        <span class='bg-gray-300 p-2 block w-[50%]'>kosong</span>`,
+    return (
+      document.getElementById(parent).insertAdjacentHTML(
+        "beforeend",
+        `<span class="absolute top-0 left-2 text-[12px] opacity-30">using stock per month</span>
+        <span class='bg-gray-200 p-2 block w-[50%]'>kosong</span>`,
+      ),
+      document
+        .getElementById("item-stocks")
+        .insertAdjacentHTML(
+          "afterbegin",
+          `<span class='bg-gray-200 p-2 block w-full'>kosong</span>`,
+        )
     );
+
   return document.getElementById(parent).insertAdjacentHTML(
     "afterbegin",
     `
@@ -41,7 +57,7 @@ const showStocksInventory = async (parent, section) => {
           let avarage =
             (item.restock_count[0].count / item.restock_count[0].all) * 100;
           return `
-            <div class="bg-red-200 hover:bg-white shadow group w-[50px] h-[${parseInt(avarage)}%] relative"><span class="block w-full text-center">${parseInt(avarage)}%</span>
+            <div class="bg-gray-200 hover:bg-white shadow group w-[50px] h-[${parseInt(avarage)}%] relative"><span class="block w-full text-center">${parseInt(avarage)}%</span>
             <span class="absolute z-10 bg-white group-hover:block top-5 hidden transition   w-max px-2 left-full">${item.name}</span>
             </div>
          `;
@@ -49,6 +65,19 @@ const showStocksInventory = async (parent, section) => {
         .join("")}
     </div>
     `,
+    document.getElementById("item-stocks").insertAdjacentHTML(
+      "afterbegin",
+      `
+      ${responses.data
+        .map((item) => {
+          return `<span class="${item.total == 0 ? `bg-red-100` : `bg-white`} shadow w-full flex px-1 *:flex-1 *:text-[16px]">
+        <span class="truncate">${item.name}</span>
+        <span>: ${item.total} ${item.satuan}</span>
+        </span>`;
+        })
+        .join("")}
+      `,
+    ),
   );
 };
 
@@ -65,6 +94,7 @@ export const avarageBrokenFixed = async (parent) => {
     "beforeend",
     `
     <div class="w-full grid grid-cols-4 grid-cols-2 gap-2 *:p-1  relative">
+    <div class="w-full h-full absolute top-0 left-0 z-10 bg-white/80 flex justify-center items-center">proses</div>
         <div class=" border-2 col-span-3 h-[50px]">
             <div class="bg-red-100 w-[${avarage_fixed}%] h-full"></div>
         </div>
@@ -104,7 +134,9 @@ export const avarageOrdesFoods = (parent) => {
       .map(
         (
           item,
-        ) => `<div class="h-[100px] border flex flex-row *:flex-1 *:p-2 *:flex *:items-center rounded overflow-hidden">
+        ) => ` <div class="w-full h-full absolute top-0 left-0 z-10 bg-white/80 flex justify-center items-center">proses</div>
+        
+        <div class="h-[100px] border flex flex-row *:flex-1 *:p-2 *:flex *:items-center rounded overflow-hidden">
       <span class="block bg-amber-100">foods ${item}</span>
       <span class="block">sell : ${item}</span>
       </div>`,

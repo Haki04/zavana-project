@@ -1,5 +1,5 @@
 let data_send = [];
-let data_offline;
+let data_offline = [];
 
 const showFormRegistration = async (parent, id) => {
   let data;
@@ -45,12 +45,13 @@ const showFormRegistration = async (parent, id) => {
           send
         </button>`
        }
-         <button
+       <button
           onclick="this.parentElement.parentElement.parentElement.remove()"
           class="w-full bg-red-100 p-2 capitalize"
         >
           cancel
         </button>
+         
        </div>
       </div>
     </div>
@@ -93,10 +94,20 @@ const sendFrom = async (data, params) => {
   ).then((item) => item.json());
 
   data_send = [];
+  if (
+    document.getElementById("form-registration-guest").getAttribute("data-set")
+  )
+    return showSignCorrect();
   if (document.getElementById("parent-form-registration-guest"))
     document.getElementById("parent-form-registration-guest").remove();
   if (responses.status == 200) return showDataRegistration("data-registration");
   if (responses.status != 200) return alert(responses.message);
+};
+
+const showSignCorrect = () => {
+  document.getElementById("form-registration-guest").innerHTML = `
+  <div class="bg-green-100">berhasil</div>
+  `;
 };
 
 export const showDataRegistration = async (parent, data_filter) => {
@@ -172,7 +183,7 @@ const claim = async (id) => {
 };
 
 const filterData = async (option) => {
-  data_offline = data_offline ?? (await getData());
+  data_offline.length == 0 ? (data_offline = await getData()) : "";
   document.getElementById("filter-select").disabled =
     document.getElementById("filter-any").value != "";
   let data_filtered;
@@ -242,7 +253,7 @@ const showDetail = async (id) => {
             <span class="bg-blue-100">${item.status_member.count} claimed</span>
             <span class="${item.status_member.status == `new` ? `bg-gray-100` : `bg-green-100`}">${item.status_member.status}</span>
           </div>
-          <div class="w-full flex justify-center *:p-2 mt-4 *:flex-1 gap-2">
+          <div class="w-full flex justify-center *:p-2 mt-4 *:flex-1 gap-2 *:rounded *:hover:shadow">
             <button class="bg-yellow-100 cursor-pointer" onclick="this.parentElement.parentElement.parentElement.remove()">close</button>
             <button class="bg-red-100 cursor-pointer" onclick="if(confirm('Ini akan mengapus permanen data dari ${item.name}'))deleteData(${item.id})">delete</button>
           </div>
@@ -259,8 +270,8 @@ const verifidedCodeStampelForm = async (id) => {
       "afterbegin",
       `
     <div class="absolute top-0 left-0 z-10 w-full h-full flex justify-center items-center bg-white/50">
-      <div class="w-[300px] h-fit p-2 shadow flex flex-col [&>*:not(h1)]:flex-1 [&>*:not(h1)]:shadow gap-2 relative">
-      <span class="absolute -right-5 -top-5 cursor-pointer" onclick="this.parentElement.parentElement.remove()">x</span>
+      <div class="w-[300px] bg-white h-fit p-2 shadow flex flex-col [&>*:not(h1,span)]:flex-1 [&>*:not(h1,span)]:shadow gap-2 relative">
+      <span class="absolute -right-5 -top-5 bg-transparent cursor-pointer" onclick="this.parentElement.parentElement.remove()">x</span>
       <h1 class="w-full text-2xl tracking-wider text-center">Verified to stampel</h1>
         <input class="bg-gray-100 shadow p-2 w-full text-center" value="${item.name}"/>
         <input class="bg-white shadow p-2 w-full text-center uppercase" autocomplete="off" placeholder="code here" id="code-stampel"/>
