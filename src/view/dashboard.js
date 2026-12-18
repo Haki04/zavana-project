@@ -131,29 +131,30 @@ const section = async (a, el_this) => {
   } else if (a == "kerusakan") {
     div.innerHTML = `
      <div class="bg-white h-full w-full flex flex-col justify-start">
-            <div class="w-full h-[70px] py-3 ">
+            <div class="w-full h-fit py-3 ">
               <div class="w-full flex justify-between">
                 <h1 class="text-2xl ml-2">Kerusakan</h1>
-                <div class="w-[200px] bg-amber-100 flex items-center">
-              <div class="flex-1 p-1 flex justify-center items-center">
-                <button
-                  class="bg-orange-100 w-full rounded cursor-pointer font-bold overflow-hidden"
-                  onclick="toggle('kerusakan', this)"
-                >
-                  <span class="inline-block">+</span>
-                </button>
-              </div>
-              <select
+                <div class="w-[400px] bg-amber-100 flex gap-2 items-center px-1">
+                <span class="p-2 overflow-hidden cursor-pointer" onclick="refresh()"><img class="w-[20px]" src="/icon/refresh.png"/></span>
+                  <button
+                    class="bg-orange-100 flex-1 rounded cursor-pointer font-bold overflow-hidden"
+                    onclick="toggle('kerusakan', this)"
+                  >
+                    <span class="inline-block">+</span>
+                  </button>
+                  <input oninput="filterKerusakan(this.value, true)" placeholder="filter" class="bg-white h-[80%] pl-1 flex-2" type="text" />
+                  <select 
                 name=""
                 id="select-dashboard-kerusakan"
-                class="flex-2"
+                class="flex-2 h-[80%] bg-white disabled:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
                 onchange="filterKerusakan(this.value)"
               ></select>
+              
             </div>
               </div>
-              <div class="w-full bg-white">
+              <div class="w-full bg-white mt-4">
              
-                <ul class="flex flex-row justify-around items-center">
+                <ul class="flex flex-row justify-around items-center *:tracking-wider [&>*:not(li:first-child)]:border-l-2 *:flex-1 *:text-center">
                   <li>posisi</li>
                   <li>repoter</li>
                   <li>status</li>
@@ -284,7 +285,7 @@ const section = async (a, el_this) => {
     buttonPrint("@");
   } else if (a == "items-rooms") {
     div.innerHTML = `
-    <div class="w-full h-full bg-white rounded flex justify-center flex-wrap relative content-start gap-2 pt-6 p-2" id="content-rooms"></div>
+    <div class="w-full h-full bg-white rounded flex justify-center flex-wrap relative content-start gap-2 pt-6 p-2 overflow-y-scroll" id="content-rooms"></div>
 
     `;
     showItemRooms();

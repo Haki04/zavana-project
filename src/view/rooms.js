@@ -17,15 +17,19 @@ export const showItemRooms = async () => {
         <span class="inline-block p-2 w-1/3 capitalize text-center text-2xl bg-white shadow self-start">kosong</span>`,
     );
   document.getElementById("content-rooms").innerHTML = "";
-  document.getElementById("content-rooms").insertAdjacentHTML(
-    "afterbegin",
-    `  <div
-          class="absolute w-[30px] z-1 right-1 top-1  bg-green-100 p-2 cursor-pointer"
+  document
+    .getElementById(
+      `${getCookie().level == 1 ? `content-right` : `content-rooms`}`,
+    )
+    .insertAdjacentHTML(
+      "afterbegin",
+      `  <div
+          class="absolute w-[30px] z-1 right-2 top-2 h-fit  bg-green-100 p-2 cursor-pointer"
           onclick="showFormAddItemRooms()"
         >
           <img src="/icon/plus.png" class="w-full" alt="" />
         </div>`,
-  );
+    );
   data_item.data.map((item) =>
     document.getElementById("content-rooms").insertAdjacentHTML(
       "beforeend",
@@ -151,9 +155,13 @@ const toggleUndisabledInputFormEditMoreItems = (el_this) => {
 };
 
 const showFormAddItemRooms = async () => {
-  document.getElementById("content-rooms").insertAdjacentHTML(
-    "afterbegin",
-    `<div
+  document
+    .getElementById(
+      `${getCookie().level == 1 ? `content-right` : `content-rooms`}`,
+    )
+    .insertAdjacentHTML(
+      "afterbegin",
+      `<div
           class="${getCookie().level == 1 ? `absolute` : `fixed`} z-10 top-0 left-0 w-full h-full bg-white/50 flex justify-center items-center"
         >
           <div
@@ -182,13 +190,17 @@ const showFormAddItemRooms = async () => {
             </div>
           </div>
         </div>`,
-  );
+    );
 };
 
 const showFormAddEditSnackItems = (type, room_number) => {
-  document.getElementById("content-rooms").insertAdjacentHTML(
-    "afterbegin",
-    `<div
+  document
+    .getElementById(
+      `${getCookie().level == 1 ? `content-right` : `content-rooms`}`,
+    )
+    .insertAdjacentHTML(
+      "afterbegin",
+      `<div
           class="${getCookie().level == 1 ? `absolute` : `fixed`} z-10 top-0 left-0 w-full h-full bg-white/50 flex justify-center items-center"
         >
           <div
@@ -244,7 +256,7 @@ const showFormAddEditSnackItems = (type, room_number) => {
             </div>
           </div>
         </div>`,
-  );
+    );
 };
 
 const addItemsForm = (el_this) => {

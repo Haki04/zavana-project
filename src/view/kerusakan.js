@@ -76,8 +76,42 @@ const validedKerusakanForm = async (parent, id) => {
   }
 };
 
-const filterKerusakan = async (select_value) => {
-  showItemBrokeness("kerusakan-item-list", await filterItem(select_value));
+let data_offline = [];
+const filterKerusakan = async (keys, element_input) => {
+  if ((keys || keys != "") && element_input) {
+    document
+      .getElementById("select-dashboard-kerusakan")
+      .setAttribute("disabled", "");
+  } else {
+    document
+      .getElementById("select-dashboard-kerusakan")
+      .removeAttribute("disabled");
+  }
+  data_offline =
+    data_offline.length == 0 || data_offline == null
+      ? await getData()
+      : data_offline;
+  if (keys == "all")
+    return showItemBrokeness("kerusakan-item-list", data_offline);
+  if (["new-est", "old-est"].includes(keys)) {
+    let data_filtered = data_offline.toSorted((a, b) =>
+      keys == "new-est"
+        ? parseInt(a.id) - parseInt(b.id)
+        : parseInt(b.id) - parseInt(a.id),
+    );
+    return showItemBrokeness("kerusakan-item-list", data_filtered);
+  }
+
+  let data_filtered = data_offline.filter((item) => {
+    return (
+      item.posisi.toLowerCase().startsWith(keys.toLowerCase()) ||
+      item.status.toLowerCase().startsWith(keys.toLowerCase()) ||
+      item.reporter.toLowerCase().startsWith(keys.toLowerCase()) ||
+      item.reporter.toLowerCase().startsWith(keys.toLowerCase()) ||
+      item.type.toLowerCase().startsWith(keys.toLowerCase())
+    );
+  });
+  return showItemBrokeness("kerusakan-item-list", data_filtered);
 };
 
 export const getDataBrokeness = async (element, parent) => {
@@ -93,7 +127,7 @@ export const getDataBrokeness = async (element, parent) => {
   <div class="w-full h-full flex flex-wrap  justify-center gap-2 md:block" id="kerusakan-item-list"></div>
   
   `;
-  showItemBrokeness("kerusakan-item-list");
+  return showItemBrokeness("kerusakan-item-list");
 };
 
 const toggleKerusakan = async (id, parent) => {
@@ -196,16 +230,20 @@ export const showFormEditKerusakan = async (id, parent) => {
 };
 
 const getData = async (id) => {
-  const { data, status } = await fetch(
+  const responses = await fetch(
     `${import.meta.env.VITE_URL_SERVER_DEV}/api/report${id ? `?id=${id}` : ``}`,
   ).then((res) => res.json());
 
-  return data;
+  return responses.data;
 };
 
 export const showItemBrokeness = async (element, data_filter) => {
   const data = !data_filter ? await getData() : data_filter;
   document.getElementById(element).innerHTML = "";
+  if (data_filter?.length == 0)
+    document.getElementById(element).innerHTML = `
+  <span class="bg-gray-200 w-[70%] top-5 text-center absolute translate-x-[-50%] left-[50%] p-2">kosong</span>
+  `;
   let color_status;
   data.map((item) => {
     switch (item.status) {
@@ -231,7 +269,7 @@ export const showItemBrokeness = async (element, data_filter) => {
                 <span onclick="toggleKerusakan(${item.id}, 'kerusakan-item-list')" class="bg-yellow-100">edit</span> | 
               <span onclick="editDelete(${item.id}, 1)" class="bg-red-100">hapus</span>
                 </span>
-              </div>
+              </>
   
   `;
   });
@@ -288,6 +326,10 @@ export const toggle = (content, el_this) => {
   showFormReport(content);
 };
 
+const refresh = async () => {
+  return showItemBrokeness("kerusakan-item-list", await getData());
+};
+
 if (getCookie().level != 1) {
   animationLoading("content");
   backPages();
@@ -301,5 +343,4 @@ window.toggle = toggle;
 window.detailKerusakan = detailKerusakan;
 window.scrollInfo = scrollInfo;
 window.getCookie = getCookie;
-
-// getDataBrokeness("kerusakan", "kerusakan");
+window.refresh = refresh;
